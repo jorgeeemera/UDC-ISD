@@ -1,0 +1,115 @@
+PRUEBAS.txt
+===========
+
+NOTA GENERAL
+------------
+- Los comandos mvn exec:java se ejecutan desde el directorio ws-app-client.
+
+- Antes de ejecutar las pruebas es necesario compilar todo el proyecto desde
+la raíz:
+        mvn clean install
+
+- La base de datos utilizada es ws, con usuario ws y contraseña ws.
+- Antes de ejecutar la sentencia SQL, se debe acceder a MySQL con:
+        mysql -u ws ws --password=ws
+
+- Antes de ejecutar estas pruebas, arrancar el servicio REST:
+        cd ws-app-service
+        mvn jetty:run
+
+0) COMPILACIÓN E INICIALIZACIÓN DE LA BASE DE DATOS
+--------------------------------------------------
+mvn sql:execute install
+
+
+1) AÑADIR ENCUESTAS
+------------------
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-a 'Usas el servicio de comedor?' '2026-08-01T00:00'"
+
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-a 'Son útiles los cursos de formación?' '2026-09-01T00:00'"
+
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-a 'Usas el servicio de biblioteca?' '2026-12-01T00:00'"
+
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-a 'Vas a asistir a la cena de Navidad?' '2026-12-01T00:00'"
+
+Caso erróneo (pregunta inválida):
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-a ' ' '2026-10-01T21:00'"
+
+Caso erróneo (fecha inválida):
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-a 'Estás satisfecho con tu trabajo?' '2025-08-01T21:00'"
+
+
+2) RESPONDER ENCUESTAS
+---------------------
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-r 1 user1@udc.es true"
+
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-r 1 user2@udc.es false"
+
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-r 3 user1@udc.es false"
+
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-r 3 user3@udc.es true"
+
+Actualización de respuesta:
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-r 3 user3@udc.es false"
+
+Caso erróneo (encuesta no existe):
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-r 9 user1@udc.es true"
+
+
+3) PASO SQL OBLIGATORIO (ENCUESTA FINALIZADA)
+---------------------------------------------
+Ejecutar en MySQL:
+UPDATE Survey SET enddate='2025-09-01 00:00' WHERE surveyId=2;
+
+
+4) RESPONDER ENCUESTA FUERA DE PLAZO
+-----------------------------------
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-r 2 user1@udc.es true"
+
+
+5) CANCELAR ENCUESTAS
+--------------------
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-c 4"
+
+Caso erróneo (ya cancelada):
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-c 4"
+
+Caso erróneo (fuera de plazo):
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-c 2"
+
+Caso erróneo (encuesta no existe):
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-c 9"
+
+
+6) RESPONDER ENCUESTA CANCELADA
+------------------------------
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-r 4 user4@udc.es true"
+
+
+7) BUSCAR ENCUESTAS POR PALABRA CLAVE
+------------------------------------
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-f servicio"
+
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-f cena"
+
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-f ' '"
+
+
+8) BUSCAR ENCUESTA POR IDENTIFICADOR
+-----------------------------------
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-g 2"
+
+Caso erróneo:
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-g 9"
+
+
+9) BUSCAR RESPUESTAS DE UNA ENCUESTA
+-----------------------------------
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-p 1 false"
+
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-p 1 true"
+
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-p 2 false"
+
+Caso erróneo (encuesta no existe):
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-p 9 false"
