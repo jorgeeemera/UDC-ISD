@@ -1,0 +1,22 @@
+# macOS
+.DS_Store
+
+# Java & Maven
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.log
+
+# IDEs (IntelliJ, VS Code)
+.idea/
+*.iml
+.vscode/
+.project
+.classpath
+.settings/
+
+# DB local si aplica
+*.db
+*.sqlite
